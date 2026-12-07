@@ -21,6 +21,7 @@ export default function handler(req, res) {
           description: 'POST {"asset": "bitcoin"} (CoinGecko id) or {"symbol": "BTC"}. Returns price_usd, 24h change %, market cap, and timestamp.',
           "x-payment-info": {
             protocols: ["x402"],
+            price: { mode: "fixed", currency: "USD", amount: "0.005" },
             x402: {
               scheme: "exact",
               network: "eip155:8453",
