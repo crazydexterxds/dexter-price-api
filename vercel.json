@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/api/price","source":"/price"},{"destination":"/api/health","source":"/health"},{"destination":"/api/openapi","source":"/openapi.json"},{"destination":"/api/wellknown","source":"/.well-known/x402"}]}
