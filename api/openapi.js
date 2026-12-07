@@ -13,12 +13,23 @@ export default function handler(req, res) {
       version: "1.0.0",
       description: "Live crypto spot prices in USD, paid per call in USDC on Base via x402.",
     },
+    servers: [{ url: origin }],
     paths: {
       "/price": {
         post: {
           summary: "Get the live USD price of a crypto asset",
           description: 'POST {"asset": "bitcoin"} (CoinGecko id) or {"symbol": "BTC"}. Returns price_usd, 24h change %, market cap, and timestamp.',
           "x-payment-info": {
+            protocols: ["x402"],
+            x402: {
+              scheme: "exact",
+              network: "eip155:8453",
+              amount: "5000",
+              asset: USDC_BASE,
+              payTo: PAY_TO,
+              maxTimeoutSeconds: 120,
+              extra: { name: "USD Coin", version: "2" },
+            },
             scheme: "exact",
             network: "eip155:8453",
             amount: "5000",
@@ -42,8 +53,51 @@ export default function handler(req, res) {
             },
           },
           responses: {
-            "200": { description: "Price result" },
-            "402": { description: "Payment required" },
+            "200": {
+              description: "Price result",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      asset: { type: "string" },
+                      symbol: { type: "string" },
+                      price_usd: { type: "number" },
+                      change_24h_pct: { type: "number" },
+                      market_cap_usd: { type: "number" },
+                      timestamp: { type: "string", format: "date-time" },
+                    },
+                  },
+                },
+              },
+            },
+            "402": {
+              description: "Payment required — x402 challenge: pay 0.005 USDC on Base (eip155:8453) to the payTo address, then retry with the X-PAYMENT header.",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      x402Version: { type: "integer" },
+                      accepts: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            scheme: { type: "string" },
+                            network: { type: "string" },
+                            amount: { type: "string" },
+                            asset: { type: "string" },
+                            payTo: { type: "string" },
+                            maxTimeoutSeconds: { type: "integer" },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
       },
