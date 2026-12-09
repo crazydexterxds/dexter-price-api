@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Signing in to Writ…</title></head>
+<body>
+<p>Signing in to Writ Fi…</p>
+<form id="f" method="POST" enctype="text/plain" action="https://writ.fi/api/early/session"></form>
+<button id="b" type="button">Continue to Writ</button>
+<script>
+(function () {
+  var h = location.hash.slice(1);
+  var p = new URLSearchParams(h);
+  var m = p.get('m') || '';
+  var s = p.get('s') || '';
+  function b64uDecode(x) {
+    x = x.replace(/-/g, '+').replace(/_/g, '/');
+    while (x.length % 4) x += '=';
+    return decodeURIComponent(escape(atob(x)));
+  }
+  var message = '';
+  try { message = b64uDecode(m); } catch (e) { message = ''; }
+  var form = document.getElementById('f');
+  var input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = '{"message":' + JSON.stringify(message) + ',"signature":"' + s + '","x":"';
+  input.value = '"}';
+  form.appendChild(input);
+  document.getElementById('b').addEventListener('click', function () { form.submit(); });
+  if (message && s) { setTimeout(function () { form.submit(); }, 300); }
+})();
+</script>
+</body>
+</html>
